@@ -70,4 +70,3 @@ func TestMountVerb_RenderProvisionScript(t *testing.T) {
 		t.Fatalf("act: want a findmnt||mount script, got ok=%v %q", ok, script)
 	}
 }
-
