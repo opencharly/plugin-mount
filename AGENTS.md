@@ -1,49 +1,43 @@
-# AGENTS.md — plugin-mount
+# plugin-mount — agent rules
 
-Standalone plugin repo serving the `mount` state-provision verb (`verb:mount`).
-The plugin is a Go module at `candy/plugin-mount/` (module path
-`github.com/opencharly/plugin-mount/candy/plugin-mount`); the root `charly.yml`
-only declares `discover: candy` so the repo is a project and its candy is
-scanned.
+> The org rulebook is the umbrella [`AGENTS.md`](https://github.com/opencharly/opencharly/blob/main/AGENTS.md)
+> (opencharly/opencharly). It governs this repo. This file adds the rules only this repo has; read
+> the org rulebook first. The D-numbers are rows of the umbrella's
+> [`DESIGN.md`](https://github.com/opencharly/opencharly/blob/main/DESIGN.md).
 
-Canonical files:
+## C0 for this repo
 
-- `candy/plugin-mount/charly.yml` — the `plugin-mount:` candy entity (`plugin:`
-  block, `plan:` check).
-- `candy/plugin-mount/` — the Go source: `plugin.go`, `schema/mount.cue`,
-  `params/cue_types_gen.go`, `cmd/serve/main.go`.
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-- `README.md` — user overview only; never agent guidance.
+- `/charly-internals:plugin` — before any change to the verb or its manifest.
+- `/charly-internals:go` — before any change to Go code or to `schema/mount.cue`.
+- `/charly-check:check` — before a check is written or run.
 
-## Load these skills first (R0)
+## A list that was not read is an error
 
-- `/charly-internals:plugin` — the plugin authoring reference: the `plugin:`
-  block, the unified Provider model, host-coupled verbs and compiled-in
-  placement, the per-plugin CUE-schema contract.
-- `/charly-check:check` — the declarative check-step surface the `mount:` verb is
-  authored through.
-- `/charly-internals:git-workflow` — before any git/PR action.
+*Enforces: C3 (D-ROLE-5, D-VENUE-5).* **When:** you change how the verb looks for a mount. **Do:** read the
+kernel's own list through core's `exec`, and use nothing there that BusyBox lacks. Answer an error when the list
+is empty, cut short or not understood, because a check with `present: false` would pass on it. **Done when:**
+`TestTheLastMountOnAPathCounts` and `TestThePluginAnswersAnErrorWhenNothingWasSeen` pass. *Detail:*
+`/charly-internals:plugin`.
 
-## Build / validate / test
+## The schema is the one source of the input
 
-- `go build ./...` in `candy/plugin-mount/` — compile the plugin module.
-- `go test ./...` in `candy/plugin-mount/` — the plugin's Go tests.
-- `charly box validate` at the repo root — the structural check (the candy +
-  `plugin:` block, CUE schema).
-- The merge gate is the **org-wide** `charly/pr-validator` (required check
-  `validate / validate`, defined in `opencharly/.github`); this repo has **no**
-  per-repo candy gate.
+*Enforces: C4 (D-SCH-3, D-VERB-3, D-VERB-9).* **When:** you change what a check may write under `mount`.
+**Do:** edit `#MountCheck` in `schema/mount.cue` and run `go test ./params -update`, which writes
+`params/cue_types_gen.go`. `#MountCheck` describes the value under the word, never the word as a key, and
+none of the check's own fields, such as `run_as`, `timeout` and `retry`: they are `spec`'s, the same for
+every verb. **Done when:** `TestTheSchemaTakesAPathAndWhatIsMounted` has a case for the change, and
+`go test ./...` passes without `-update`. *Detail:* `/charly-internals:go`, `/charly-check:check`.
 
-## Modify this repo
+## The gate
 
-- Edit the `plugin-mount:` candy entity, the Go source, and `schema/mount.cue`
-  **together** — the schema is the single source for the verb's `params/` struct.
-- Keep it **compiled-in**: it is a host-coupled verb on the SDK/kit contract
-  (`CheckVerbProvider` + `ProvisionActor`) and reuses `sdk.MatchAll`; do not
-  describe it as a general out-of-process plugin.
+Before a push, run the commands of every class the change has, in this repository's root.
 
-## Landing
+| Change class | Command |
+|---|---|
+| Go code or the schema | `go vet ./...`, `golangci-lint run ./...`, `go test -race ./...` |
+| A `charly.yml` | `charly box validate` |
 
-Load `/charly-internals:git-workflow` before any git/PR action; it owns the
-landing mechanics. The authoritative rulebook is the umbrella `AGENTS.md` in
-`opencharly/opencharly` and `charly/AGENTS.md` in the charly repo.
+## Where things are documented
+
+- `README.md` — what the verb does and how a check uses it.
+- `schema/mount.cue` — the input the verb takes.
