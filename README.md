@@ -1,61 +1,46 @@
 # plugin-mount
 
-The `mount` state-provision verb for OpenCharly — probe and provision a
-filesystem mount.
-
-The plugin is a host-coupled verb on the SDK/kit contract
-(`CheckVerbProvider` + `ProvisionActor`), so it is **compiled-in only**. It
-reuses the SDK's shared matcher (`sdk.MatchAll`).
+The `mount` check verb: whether something is mounted on a path where the check runs, and what.
 
 ## What it provides
 
-| Capability | Surface |
+- `verb:mount` — takes a `path`, and `present`, which is `true` unless the check writes `false`. The check
+  passes when something is mounted on the path and everything else it names holds, or, with `present: false`
+  alone, when nothing is mounted there.
+
+| Field | What it is compared with |
 |---|---|
-| `verb:mount` | the `mount:` check/provision verb |
+| `source` | what is mounted, such as `/dev/vda1` or `tmpfs` |
+| `fstype` | the type of the file system, with a comparison such as `equals` or `matches` |
+| `writable` | whether the mount can be written |
+| `opt` | options the mount must have, whatever else it has |
 
-- **CHECK** — `findmnt` the mountpoint via the live check engine and match
-  `source` / `filesystem` / `opt`.
-- **ACT** — render an idempotent `findmnt || mount`.
+- A path inside a mount is no mount: `/data` can be one while `/data/logs` is not.
+- When several mounts lie on one path, the last one counts, because programs see only that one.
+- The options are those of the mount and of its file system. The first is `ro` when either is read-only, else
+  `rw`.
 
-## How to use it
+The verb reads the kernel's list and needs a shell, `cat` and `readlink` where the check runs, and no
+`findmnt`. When it cannot read the list, the check ends with an error; it never counts as "nothing mounted".
 
-Compose the plugin candy in a box or check bed's `candy:` list:
+## Use it
+
+The verb is built into charly, so a check in a candy or a deployment names only the path:
 
 ```yaml
-- '@github.com/opencharly/plugin-mount/candy/plugin-mount:<tag>'
+- check: the data has its own disk
+  mount: {path: /var/lib/app, fstype: {matches: "^(ext4|xfs)$"}, writable: true}
+
+- check: the configuration cannot be changed
+  mount: {path: /etc/app, opt: [ro]}
 ```
 
-Then author the verb in a plan:
+Full reference: https://opencharly.ai/reference/plugin/github-com-opencharly-plugin-mount/plugin-mount/
 
-```yaml
-- check: /proc is mounted as proc
-  mount:
-    mount: /proc
-    filesystem: proc
-  context: [runtime]
-```
+## OpenCharly
 
-| Field | Meaning |
-|---|---|
-| `mount` | the mountpoint (also the scalar-sugar primary) |
-| `mount_source` | expected source device |
-| `filesystem` | expected filesystem type |
-| `opt` | mount-option matchers — a matcher or list of matchers (`equals`, `not_equals`, `contains`, `not_contains`, `matches`, `not_matches`, `lt`, `le`, `gt`, `ge`) |
+**The hive coding tool for you and your agents.**
 
-## Layout
-
-- `candy/plugin-mount/` — the plugin module: `plugin.go` (provider + meta),
-  `schema/mount.cue` (the self-contained `#MountInput`),
-  `params/cue_types_gen.go`, and `cmd/serve/main.go`.
-- `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-
-## Related
-
-- Owning skill: `/charly-internals:plugin` — the plugin/provider model,
-  host-coupled verbs, and compiled-in placement (the candy carries no `skill:`
-  entity of its own; the gap is tracked in
-  [opencharly/opencharly#291](https://github.com/opencharly/opencharly/issues/291)).
-- `/charly-check:check` — the declarative check-step surface the `mount:` verb is
-  authored through.
-- [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI.
+- Documentation: https://opencharly.ai
+- Development happens in the [opencharly/opencharly](https://github.com/opencharly/opencharly) umbrella: its README is the development setup, its `AGENTS.md` is the rulebook.
+- Issues: file them in this repository, through the org issue form.
