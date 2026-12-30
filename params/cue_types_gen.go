@@ -13,7 +13,7 @@ type MountCheck struct {
 
 	Path spec.AbsPath `yaml:"path,omitempty" json:"path"`
 
-	Fstype spec.Matcher `yaml:"fstype,omitempty" json:"fstype,omitempty"`
+	Fstype spec.Matcher `yaml:"fstype,omitempty" json:"fstype,omitempty,omitzero"`
 
 	Writable *bool `yaml:"writable,omitempty" json:"writable,omitempty"`
 
