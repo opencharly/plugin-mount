@@ -3,7 +3,8 @@
 > The org rulebook is the umbrella [`AGENTS.md`](https://github.com/opencharly/opencharly/blob/main/AGENTS.md)
 > (opencharly/opencharly). It governs this repo. This file adds the rules only this repo has; read
 > the org rulebook first. The D-numbers are rows of the umbrella's
-> [`DESIGN.md`](https://github.com/opencharly/opencharly/blob/main/DESIGN.md).
+> [`DESIGN.md`](https://github.com/opencharly/opencharly/blob/main/DESIGN.md), and the `mount` word's of this repository's
+> [`DESIGN.md`](DESIGN.md).
 
 ## C0 for this repo
 
@@ -13,7 +14,7 @@
 
 ## A list that was not read is an error
 
-*Enforces: C3 (D-ROLE-5, D-VENUE-5).* **When:** you change how the verb looks for a mount. **Do:** read the
+*Enforces: C3 (D-MOUNT-4).* **When:** you change how the verb looks for a mount. **Do:** read the
 kernel's own list through core's `exec`, and use nothing there that BusyBox lacks. Answer an error when the list
 is empty, cut short or not understood, because a check with `present: false` would pass on it. **Done when:**
 `TestTheLastMountOnAPathCounts` and `TestThePluginAnswersAnErrorWhenNothingWasSeen` pass. *Detail:*
@@ -21,7 +22,7 @@ is empty, cut short or not understood, because a check with `present: false` wou
 
 ## The schema is the one source of the input
 
-*Enforces: C4 (D-SCH-3, D-VERB-3, D-VERB-9).* **When:** you change what a check may write under `mount`.
+*Enforces: C4 (D-MOUNT-1, D-MOUNT-3).* **When:** you change what a check may write under `mount`.
 **Do:** edit `#MountCheck` in `schema/mount.cue` and run `go test ./params -update`, which writes
 `params/cue_types_gen.go`. `#MountCheck` describes the value under the word, never the word as a key, and
 none of the check's own fields, such as `run_as`, `timeout` and `retry`: they are `spec`'s, the same for
