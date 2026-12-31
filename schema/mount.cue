@@ -1,5 +1,5 @@
-// The `mount` verb: whether something is mounted on a path, and what. The fields beside it, such as run_as and
-// timeout, are spec's, not the verb's (D-VERB-3).
+// The `mount` verb: whether something is mounted on a path, and what (D-MOUNT-1). The fields beside it, such as run_as and
+// timeout, are spec's, not the verb's.
 //
 // params/cue_types_gen.go is generated from this file; params/params_test.go holds the two together.
 
